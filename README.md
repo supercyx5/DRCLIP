@@ -2,6 +2,12 @@
 
 Official core PyTorch implementation of **DR-CLIP**, a vision-language zero-shot anomaly detection (ZSAD) framework designed to handle cross-domain distribution shifts across industrial and medical benchmarks.
 
+## Highlights
+
+- **Dual-Domain Residual Disentanglement:** Combines spatial prototype-reconstruction residuals with centered 2D FFT radial high-pass filtering to suppress low-frequency domain style shifts while retaining localized anomalies.
+- **Epistemic Uncertainty-Aware Adaptive Inference:** Dynamically modulates residual injection based on patch-level reconstruction reliability with a learnable retention floor, safeguarding cross-domain transfer from industrial training data to unseen medical modalities.
+- **Lightweight & Backbone-Agnostic:** Operates on frozen vision-language patch embeddings (CLIP ViT-L/14, SigLIP2-L/16, TIPSv2-L/14) with **7.77 M** trainable parameters and only **2.6 ms** per-image overhead from the memory, spectral, and gating modules on an RTX 3090 GPU.
+
 ---
 
 ## Paradigm & Architecture Overview
@@ -11,9 +17,15 @@ Existing CLIP-based ZSAD methods match raw spatial features directly against tex
 <p align="center">
   <img src="assets/compare.png" width="95%" alt="Comparison of ZSAD paradigms"/>
 </p>
+<p align="center">
+  <em><b>Figure 1. Paradigm comparison.</b> Unlike spatial-only matching that entangles domain styles with anomalies (left), DR-CLIP filters low-frequency style interference in the spectral domain and calibrates residual injection via reconstruction uncertainty (right).</em>
+</p>
 
 <p align="center">
   <img src="assets/framework_overview.png" width="98%" alt="Overview of DR-CLIP"/>
+</p>
+<p align="center">
+  <em><b>Figure 2. Architecture overview of DR-CLIP.</b> Blue solid boxes mark the shared forward modules across frozen CLIP layers, the orange dashed box isolates auxiliary-domain training supervision, and the teal dashed box denotes target-domain zero-shot image scoring.</em>
 </p>
 
 ---
@@ -39,15 +51,24 @@ All module and variable names strictly follow the notation in the paper (CLIP Vi
 <p align="center">
   <img src="assets/qualitative_results.png" width="90%" alt="Qualitative localization results"/>
 </p>
+<p align="center">
+  <em><b>Figure 3. Qualitative anomaly localization.</b> Representative triplets (input, predicted anomaly map overlay, and ground-truth mask) across industrial benchmarks (MVTec-AD, VisA, KSDD) and unseen medical benchmarks (ISIC, ClinicDB, TN3K) trained solely on a single industrial auxiliary dataset.</em>
+</p>
 
 ### Prototype Diversity under Orthogonal Regularization (Layer 18, $K = 128$)
 <p align="center">
   <img src="assets/prototype_tsne.png" width="92%" alt="Prototype t-SNE visualization"/>
 </p>
+<p align="center">
+  <em><b>Figure 4. Prototype diversity visualization.</b> Under consistent t-SNE visualization settings (cosine metric), orthogonal regularization mitigates prototype clustering (a and b) and drives pairwise cosine similarities close to zero (c).</em>
+</p>
 
 ### Spectral Verification of Memory-Reconstructed Residuals (Layer 18, $r_c = 5$)
 <p align="center">
   <img src="assets/spectral_verification.png" width="92%" alt="Spectral residual verification"/>
+</p>
+<p align="center">
+  <em><b>Figure 5. Spectral verification of memory-reconstructed spatial residuals.</b> Radial high-pass filtering at r<sub>c</sub> = 5 removes 70.3% of pure low-frequency domain-shift energy (a) while retaining 61.9% of localized anomaly energy (b), preserving up to 16% higher high-frequency spectral power (r &ge; 8) under combined domain shift and anomaly (c–e).</em>
 </p>
 
 ---
