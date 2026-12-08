@@ -2,12 +2,6 @@
 
 Official core PyTorch implementation of **DR-CLIP**, a vision-language zero-shot anomaly detection (ZSAD) framework designed to handle cross-domain distribution shifts across industrial and medical benchmarks.
 
-## Highlights
-
-- **Dual-Domain Residual Disentanglement:** Combines spatial prototype-reconstruction residuals with centered 2D FFT radial high-pass filtering to suppress low-frequency domain style shifts while retaining localized anomalies.
-- **Epistemic Uncertainty-Aware Adaptive Inference:** Dynamically modulates residual injection based on patch-level reconstruction reliability with a learnable retention floor, safeguarding cross-domain transfer from industrial training data to unseen medical modalities.
-- **Lightweight & Backbone-Agnostic:** Operates on frozen vision-language patch embeddings (CLIP ViT-L/14, SigLIP2-L/16, TIPSv2-L/14) with **7.77 M** trainable parameters and only **2.6 ms** per-image overhead from the memory, spectral, and gating modules on an RTX 3090 GPU.
-
 ---
 
 ## Paradigm & Architecture Overview
