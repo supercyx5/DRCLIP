@@ -1,0 +1,87 @@
+# DR-CLIP: Dual-Domain Residual Disentanglement for Cross-Domain Zero-Shot Anomaly Detection
+
+Official core PyTorch implementation of **DR-CLIP**, a vision-language zero-shot anomaly detection (ZSAD) framework designed to handle cross-domain distribution shifts across industrial and medical benchmarks.
+
+## Release Status
+
+- [x] Core DR-CLIP PyTorch modules (`drclip/`) strictly aligned with **Sections 3.1–3.4** and **Eqs. (1)–(18)**
+- [ ] Full training/evaluation pipelines, dataset loaders, and pretrained checkpoints *(to be released upon acceptance)*
+
+---
+
+## Paradigm & Architecture Overview
+
+Existing CLIP-based ZSAD methods match raw spatial features directly against textual prompts, entangling low-frequency domain style variations (illumination, staining, background texture) with true anomalies. **DR-CLIP** combines an orthogonality-constrained diverse prototype memory, spatial–spectral dual-domain residual disentanglement, and epistemic uncertainty-aware adaptive inference.
+
+<p align="center">
+  <img src="assets/compare.png" width="95%" alt="Comparison of ZSAD paradigms"/>
+</p>
+
+<p align="center">
+  <img src="assets/framework_overview.png" width="98%" alt="Overview of DR-CLIP"/>
+</p>
+
+---
+
+## Core Modules & Paper Alignment
+
+All module and variable names strictly follow the notation in the paper (CLIP ViT-L/14 default configuration: $D = 768$, $\mathcal{L} = \{12, 18, 24\}$, $K = 128$, $M = 12$, $r_c = 5$, total trainable parameters **7.77 M** = **7.47 M** prompts/adapter + **0.30 M** memory/gating):
+
+| File | Class / Component | Paper Section & Equations |
+| :--- | :--- | :--- |
+| `drclip/memory.py` | `OrthogonalityConstrainedMemory` ($\mathbf{B}^l, \mathbf{F}_{rec}^l, \mathcal{L}_{ortho}$) | Section 3.1, Eqs. (1)–(2) |
+| `drclip/spectral.py` | `DualDomainResidualDisentanglement` ($\mathbf{R}_{spa}^l, \mathbf{Z}_{spa}^l, \mathbf{H}, \mathbf{R}_{freq}^l, \mathbf{R}_{total}^l$) | Section 3.2, Eqs. (3)–(6) |
+| `drclip/gating.py` | `UncertaintyAwareAdaptiveInference` ($d_i^l, w_{inj, i}^l, \mathbf{F}_{final}^l$) | Section 3.3, Eqs. (7)–(9) |
+| `drclip/prompts.py` | `DecoupledPromptModule`, `SharedPromptAdapter` ($\mathbf{t}^l, \mathbf{t}^g$) | Section 3.4 |
+| `drclip/losses.py` | `DRCLIPLoss`, `SegmentationLoss` ($\mathcal{L}_{total}, \mathcal{L}_{cls}, \mathcal{L}_{loc}, \mathcal{L}_{seg}$) | Section 3.4.2, Eqs. (12), (14)–(16) |
+| `drclip/model.py` | `DRCLIPCore` ($\mathbf{M}^l, \mathbf{M}_{fused}, S_{glb}, S_{loc}, S_{image}$) | Sections 3.1–3.4, Eqs. (1)–(18), Algorithm 1 |
+
+---
+
+## Visual & Mechanistic Verification
+
+### Qualitative Cross-Domain Localization (Industrial & Medical)
+<p align="center">
+  <img src="assets/qualitative_results.png" width="90%" alt="Qualitative localization results"/>
+</p>
+
+### Prototype Diversity under Orthogonal Regularization (Layer 18, $K = 128$)
+<p align="center">
+  <img src="assets/prototype_tsne.png" width="92%" alt="Prototype t-SNE visualization"/>
+</p>
+
+### Spectral Verification of Memory-Reconstructed Residuals (Layer 18, $r_c = 5$)
+<p align="center">
+  <img src="assets/spectral_verification.png" width="92%" alt="Spectral residual verification"/>
+</p>
+
+---
+
+## Minimal Core Usage Example
+
+```python
+import torch
+from drclip import DRCLIPCore, DRCLIPLoss
+
+model = DRCLIPCore(
+    selected_layers=(12, 18, 24),
+    embed_dim=768,
+    num_prototypes=128,
+    context_length=12,
+    cutoff_radius=5.0,
+)
+
+# Extracted frozen VLM features (518x518 input -> 37x37 = 1369 patches)
+B, N, D = 2, 37 * 37, 768
+f_g = torch.randn(B, D)
+patch_features = {l: torch.randn(B, N, D) for l in (12, 18, 24)}
+
+outputs = model(f_g, patch_features, image_size=(518, 518), grid_size=(37, 37))
+M_fused, S_image = outputs["M_fused"], outputs["S_image"]
+```
+
+---
+
+## Acknowledgement
+
+This codebase builds upon standard PyTorch vision-language interfaces (CLIP, SigLIP 2, and TIPSv2). Full training and evaluation scripts will be released upon paper acceptance.
