@@ -2,11 +2,6 @@
 
 Official core PyTorch implementation of **DR-CLIP**, a vision-language zero-shot anomaly detection (ZSAD) framework designed to handle cross-domain distribution shifts across industrial and medical benchmarks.
 
-## Release Status
-
-- [x] Core DR-CLIP PyTorch modules (`drclip/`) strictly aligned with **Sections 3.1–3.4** and **Eqs. (1)–(18)**
-- [ ] Full training/evaluation pipelines, dataset loaders, and pretrained checkpoints *(to be released upon acceptance)*
-
 ---
 
 ## Paradigm & Architecture Overview
@@ -79,6 +74,22 @@ patch_features = {l: torch.randn(B, N, D) for l in (12, 18, 24)}
 outputs = model(f_g, patch_features, image_size=(518, 518), grid_size=(37, 37))
 M_fused, S_image = outputs["M_fused"], outputs["S_image"]
 ```
+
+---
+
+## Release Status
+
+- [x] Paradigm comparison, framework architecture, and cross-domain qualitative visualization figures (`assets/compare.png`, `assets/framework_overview.png`, `assets/qualitative_results.png`)
+- [x] Mechanistic verification figures for prototype orthogonality t-SNE and pre-/post-filtering residual spectra (`assets/prototype_tsne.png`, `assets/spectral_verification.png`)
+- [x] Orthogonality-Constrained Diverse Memory module with attention reconstruction and orthogonal regularization (`drclip/memory.py`, Eqs. 1–2)
+- [x] Spatial–Spectral Dual-Domain Residual Disentanglement module with centered 2D FFT, radial high-pass masking, and bounded fusion (`drclip/spectral.py`, Eqs. 3–6)
+- [x] Epistemic Uncertainty-Aware Adaptive Inference module with cosine-discrepancy gating and learnable retention floor (`drclip/gating.py`, Eqs. 7–9)
+- [x] Decoupled Hierarchical & Global Prompts with the shared bottleneck prompt adapter (`drclip/prompts.py`, Section 3.4)
+- [x] Multi-objective optimization losses (`Focal`, `Dice`, `Lovasz`, `BCE`, and orthogonal regularization) (`drclip/losses.py`, Eqs. 12, 14–16)
+- [x] End-to-end `DRCLIPCore` hierarchical map fusion and global–local image scoring (`drclip/model.py`, Eqs. 10–11, 13, 17–18, Algorithm 1)
+- [x] Minimal standalone usage example and core environment requirements (`README.md`, `requirements.txt`)
+- [ ] Full training/evaluation scripts and 14-dataset benchmark loaders *(upon acceptance)*
+- [ ] Pretrained checkpoints *(upon acceptance)*
 
 ---
 
