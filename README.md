@@ -1,4 +1,4 @@
-# DR-CLIP: Dual-Domain Residual Disentanglement for Cross-Domain Zero-Shot Anomaly Detection
+# DR-CLIP: Dual-Domain Residual Disentanglement and Adaptive Inference for Zero-Shot Anomaly Detection
 
 Official core PyTorch implementation of **DR-CLIP**, a vision-language zero-shot anomaly detection (ZSAD) framework designed to handle cross-domain distribution shifts across industrial and medical benchmarks.
 
@@ -62,7 +62,7 @@ All module and variable names strictly follow the notation in the paper (CLIP Vi
   <img src="assets/spectral_verification.png" width="92%" alt="Spectral residual verification"/>
 </p>
 <p align="center">
-  <em><b>Figure 5. Spectral verification of memory-reconstructed spatial residuals.</b> Radial high-pass filtering at r<sub>c</sub> = 5 removes 70.3% of pure low-frequency domain-shift energy (a) while retaining 61.9% of localized anomaly energy (b), preserving up to 16% higher high-frequency spectral power (r &ge; 8) under combined domain shift and anomaly (c–e).</em>
+  <em><b>Figure 5. Spectral verification of memory-reconstructed residuals.</b> At a radial cutoff frequency of 5, high-pass filtering removes 70.3% of the residual energy under domain variation alone and retains 61.9% under anomaly variation alone. For BrainMRI, the retained energy is 32.3% for anomalous images and 29.7% for normal images.</em>
 </p>
 
 ---
